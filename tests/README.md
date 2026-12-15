@@ -305,6 +305,7 @@ release and the pre-release.
   changed and it silently stopped matching.
 - Everything renders in standalone-file mode; project-mode (`_quarto.yml`)
   rendering is untested.
-- The `docx` leg needs `unzip` on PATH (present in Git Bash and on GitHub's
-  runners).
+- The `docx` leg reads the document with `unzip`, or with Python's `zipfile`
+  where there is no `unzip` (GitHub's Windows runners no longer have it). With
+  neither on PATH, that one check fails and says why.
 - Two concurrent runs clobber each other: the work tree is cleared at startup.

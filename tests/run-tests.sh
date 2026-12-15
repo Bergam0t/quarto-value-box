@@ -190,6 +190,24 @@ stage() {
 }
 
 # render <dir> <format> <basename> -> 0 on success
+# Print a .docx's word/document.xml. unzip where there is one; otherwise
+# Python's zipfile, as unzip is not on every runner image (windows-latest
+# dropped it from Git Bash in December 2026).
+docx_document_xml() {
+  if command -v unzip >/dev/null 2>&1; then
+    unzip -p "$1" word/document.xml
+    return
+  fi
+  local py
+  for py in python3 python; do
+    if command -v "$py" >/dev/null 2>&1 && "$py" -c "" >/dev/null 2>&1; then
+      "$py" -c 'import sys, zipfile; sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read("word/document.xml"))' "$1"
+      return
+    fi
+  done
+  return 1
+}
+
 render() {
   local dir=$1 fmt=$2 fixture=$3
   local log="$dir/$fixture.$fmt.log"
@@ -650,8 +668,12 @@ for fmt in "${formats[@]}"; do
         if [ "$fixture" = "minimal" ]; then
           # A .docx is a zip; read the document part out of it to assert on.
           xml="$work/$fmt/$fixture.docx.xml"
-          unzip -p "$work/$fmt/$fixture.docx" word/document.xml > "$xml" 2>/dev/null
-          assert_present "Bibbles bobbled" "$xml" "$fixture/$fmt keeps the details text"
+          if docx_document_xml "$work/$fmt/$fixture.docx" > "$xml" && [ -s "$xml" ]; then
+            assert_present "Bibbles bobbled" "$xml" "$fixture/$fmt keeps the details text"
+          else
+            # Say so, rather than letting it look like the text went missing
+            fail "$fixture/$fmt keeps the details text" "could not read word/document.xml out of $fixture.docx (needs unzip or python on PATH)"
+          fi
         fi
         ;;
     esac

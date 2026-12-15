@@ -46,6 +46,11 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: quarto-dev/quarto-actions/setup@v2
+        # Quarto looks up the latest TinyTeX release through the GitHub API,
+        # and sends GH_TOKEN when it is set. Unauthenticated, the shared
+        # runners hit the rate limit (403) and the TinyTeX install fails.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           version: ${{ matrix.quarto }}
           tinytex: ${{ matrix.tinytex }}
