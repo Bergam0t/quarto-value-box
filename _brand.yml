@@ -3,5 +3,6 @@ meta:
 
 color:
   palette:
-    accent: "#6F3D9E"
-  primary: accent
+    gold: "#D9B45A"
+    gold-deep: "#7A5B12"
+  primary: gold

@@ -72,6 +72,11 @@ jobs:
       - name: Register the Jupyter kernel example.qmd targets by name
         run: python -m ipykernel install --user --name quarto-value-box-docs --display-name "quarto-value-box docs"
 
+      # example.qmd uses the sammi-brand house style. Installed here rather
+      # than committed, so `quarto add` of this repo doesn't install it too.
+      - name: Install the brand for example.qmd
+        run: quarto add bergam0t/quarto-sammi-brand --no-prompt
+
       # The runner also builds example.qmd, so this covers the project's
       # long-standing bar of "the demo deck renders".
       - name: Run the test matrix
@@ -129,6 +134,11 @@ jobs:
 
       - name: Register the Jupyter kernel example.qmd targets by name
         run: python -m ipykernel install --user --name quarto-value-box-docs --display-name "quarto-value-box docs"
+
+      # example.qmd uses the sammi-brand house style. Installed here rather
+      # than committed, so `quarto add` of this repo doesn't install it too.
+      - name: Install the brand for example.qmd
+        run: quarto add bergam0t/quarto-sammi-brand --no-prompt
 
       - name: Render the demo deck
         run: quarto render example.qmd

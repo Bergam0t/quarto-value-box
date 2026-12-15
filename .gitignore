@@ -17,3 +17,6 @@
 CLAUDE.md
 
 /.venv/
+
+# Installed for example.qmd only; not shipped with this extension
+_extensions/bergam0t/sammi-brand/
